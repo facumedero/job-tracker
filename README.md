@@ -36,6 +36,44 @@ El frontend reenvía las llamadas a `/api` al backend mediante el proxy de Vite,
 
 La conexión a la base se puede cambiar con las variables `DB_URL`, `DB_USER` y `DB_PASSWORD` (por defecto apuntan al contenedor de `docker-compose.yml`).
 
+## Ejecutar con Docker
+
+Puedes levantar PostgreSQL, backend y frontend con un solo comando:
+
+```bash
+# Construir las imágenes y iniciar los servicios
+docker compose up --build
+```
+
+Accesos:
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:8080
+- PostgreSQL: localhost:5432
+
+El contenedor de nginx sirve el frontend y redirige las rutas `/api` al backend dentro de la red de Docker. Para detener y eliminar los contenedores:
+
+```bash
+docker compose down
+```
+
+Para conservar los datos de PostgreSQL al recrear los contenedores, no uses `--volumes`. Si quieres comenzar desde una base vacía:
+
+```bash
+docker compose down -v
+```
+
+Para despliegues externos, puedes construir y publicar por separado las imágenes:
+
+```bash
+docker build -t <registry>/job-tracker-backend ./backend
+docker build -t <registry>/job-tracker-frontend ./frontend
+docker push <registry>/job-tracker-backend
+docker push <registry>/job-tracker-frontend
+```
+
+En el entorno de despliegue, configura el backend con `DB_URL`, `DB_USER` y `DB_PASSWORD`, y configura PostgreSQL con las mismas credenciales. El frontend puede redirigir `/api` a la URL pública del backend modificando `frontend/nginx.conf`.
+
 ## Tests
 
 ```bash
